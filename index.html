@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tianlala</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="phone">
+
+<section id="login" class="screen active center">
+ <img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h1>Tianlala</h1><p class="sub">Good Drinks, Good Mood!</p>
+ <label>Email or Phone</label><input value="nadiagemink@gmail.com">
+ <label>Password <a data-action="forgot-password" class="r">Forgot password?</a></label><input type="password" placeholder="Enter password">
+ <button class="btn y" data-auth-success>Login</button><p class="sub">or</p>
+ <button class="btn w" data-go="menu">Visit as Guest</button>
+ <p class="sub">No account? <a data-go="register"><b>Register</b></a></p>
+</section>
+
+<section id="register" class="screen">
+ <header><button class="back" data-go="login">‹</button><b>Create Account</b></header>
+ <div class="card y">Join Tianlala Club!<br><small>Good Drinks, Good Mood.</small></div>
+ <label>Full Name</label><input placeholder="Nadia Putri">
+ <label>Email or Phone</label><input placeholder="nadia@gmail.com or 0812...">
+ <label>Password</label><input type="password" placeholder="Min. 8 characters">
+ <label>Confirm Password</label><input type="password" placeholder="Re-enter password">
+ <label class="chk"><input type="checkbox" checked> I agree to Tianlala's Terms of Service &amp; Privacy Policy.</label>
+ <p class="form-error" id="registerError" aria-live="polite"></p>
+ <button class="btn y" data-action="register">Register</button>
+ <p class="sub">Have an account? <a data-go="login"><b>Login</b></a></p>
+</section>
+
+<section id="created" class="screen center">
+ <div class="card green">✔ Account created!<br><small>Sign in with your new credentials to start ordering.</small></div>
+ <img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Welcome, Nadia!</h2>
+ <label>Email or Phone</label><input value="nadia@gmail.com">
+ <label>Password</label><input value="password123" type="password">
+ <button class="btn y" data-auth-success>Login &amp; Start Ordering</button>
+</section>
+
+<section id="home" class="screen nav">
+ <header><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><div><small>Tanpa antre, tetap seru</small><br><b>Mau minum apa hari ini?</b></div></header>
+ <div class="row"><button class="pill" data-go="stores">Grand Indonesia ⌄</button><span class="pill g">Open · 5 min wait</span></div>
+ <div class="card y big home-banner"><div class="banner-copy"><small>All The Sweet Hits</small><h2>Tianlala Fresh<br>Tea &amp; Ice Cream</h2><p>Order ahead, skip the wait.</p><button class="btn k" data-go="menu">Order Now →</button></div><img class="banner-mascot" src="Assets/mascott_tianlala.svg" alt="Tianlala mascot"></div>
+ <div class="row sp"><b>Categories</b><a data-go="menu">View menu</a></div>
+ <div class="row cats">
+  <button data-category="Milk Tea"><span class="cat-icon"><img src="Assets/categories_icon/milktea_icon.svg" alt=""></span><span>Milk Tea</span></button>
+  <button data-category="Ice Cream"><span class="cat-icon"><img src="Assets/categories_icon/ice_cream_icon.svg" alt=""></span><span>Ice Cream</span></button>
+  <button data-category="Fruit Tea"><span class="cat-icon"><img src="Assets/categories_icon/fruit_tea_icon.svg" alt=""></span><span>Fruit Tea</span></button>
+  <button data-category="Coffee"><span class="cat-icon"><img src="Assets/categories_icon/coffee_icon.svg" alt=""></span><span>Coffee</span></button>
+ </div>
+ <div class="row sp"><b>Popular This Month</b><a data-go="popular">See all</a></div>
+ <div class="grid2" id="homePop"></div>
+ <div class="row sp"><b>Order History</b><a data-go="history">All orders</a></div>
+ <div class="card item"><div class="thumb"><img src="Assets/photo_menu/Fresh Lemonade.png" alt="Fresh Lemonade"></div><div class="f"><b>Lemonade &amp; Sundae</b><br><small>Grand Indonesia</small><br>Rp 34.000</div><button class="btn y sm" data-order-again="lemonade,sundae">Order Again?</button></div>
+</section>
+
+<section id="popular" class="screen nav">
+ <header><button class="back" data-go="home">‹</button><div><b>Popular This Month</b><br><small>Top-rated Tianlala favorites</small></div></header>
+ <div class="card y big"><span class="tag">#1 Most Ordered</span> <small>★ 4.9 (1.2k)</small><h2>Fresh Lemonade</h2><p>Zesty pressed lemons over crystal ice. Crisp &amp; refreshing.</p><div class="row sp"><b>Rp 15.000</b><button class="btn k sm" data-custom="lemonade">Order</button></div></div>
+ <div class="row chips" id="popularFilters"><button class="on" data-filter="All">All</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
+ <div class="row sp"><b>Top Picks</b><small>Updated weekly</small></div>
+ <div id="topPicks"></div>
+ <div class="cartbar" data-go="cart" id="popularCartBar">🛍 View Cart <b>Rp 0</b></div>
+</section>
+
+<section id="menu" class="screen nav">
+ <header><div><small>All The Sweet Hits</small><br><b>Tianlala Menu</b></div><span class="pill" id="menuStatus">Guest Demo</span></header>
+ <input id="menuSearch" placeholder="🔍 Craving lemonade, sundae, latte?" aria-label="Search drinks">
+ <div class="row chips" id="menuFilters"><button class="on" data-filter="All">All Hits</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
+ <div class="row sp"><b>Signature Picks</b><small>Ready in 5 min</small></div>
+ <div id="menuItems"></div>
+ <div class="cartbar" data-go="cart" id="menuCartBar">🛍 View Cart <b>Rp 0</b></div>
+</section>
+
+<section id="custom" class="screen">
+ <header class="c"><button class="back" data-go="menu">‹</button><b>Customize Drink</b></header>
+ <div class="hero"><img id="customImage" src="Assets/photo_menu/Fresh Lemonade.png" alt="Fresh Lemonade"></div>
+ <div class="row sp"><h2 id="customName">Fresh Lemonade</h2><b id="customBasePrice">Rp 15.000</b></div>
+ <p class="sub l" id="customDescription">Hand pressed fresh lemons with signature tea.</p>
+ <b>Size</b><div class="opts" data-g="size"><span class="on" data-p="0">Regular (500ml)</span><span data-p="4000">Large (+Rp 4.000)</span></div>
+ <b>Sugar Level</b><div class="opts" data-g="sugar"><span>Normal</span><span class="on">Less Sugar</span><span>No Sugar</span></div>
+ <b>Ice Level</b><div class="opts" data-g="ice"><span class="on">Normal Ice</span><span>Less Ice</span><span>No Ice</span></div>
+ <b>Toppings</b><div class="opts col" data-g="top" data-m="1"><span data-p="3000">Crystal Boba <i>+Rp 3.000</i></span><span data-p="3000">Coconut Jelly <i>+Rp 3.000</i></span></div>
+ <div class="bottom"><div class="step"><button data-s="-1">−</button><b id="qty">1</b><button data-s="1">+</button></div><button class="btn y f" id="addBtn" data-go="cart">Add · Rp 18.000</button></div>
+</section>
+
+<section id="stores" class="screen nav">
+ <small>130+ Outlets · Pick where to pick up</small><h2>Choose Outlet</h2>
+ <input id="storeSearch" placeholder="🔍 Search mall, street, or area..." aria-label="Search outlets">
+ <div class="row chips" id="storeFilters"><button class="on" data-region="All">All Outlets</button><button data-region="Central Jakarta">Central Jakarta</button><button data-region="South Jakarta">South Jakarta</button></div>
+ <div id="storeList"></div>
+</section>
+
+<section id="outlet" class="screen">
+ <header><button class="back" data-go="stores">‹</button><b>Outlet Details</b></header>
+ <div class="card y center">📍<br><b id="outletHeadline">Grand Indonesia · 0.4 km</b><br><small>Pickup outlet details</small></div>
+ <div class="row sp"><h2 id="outletName">Grand Indonesia</h2><span class="pill g">Open</span></div>
+ <div class="card"><small>Address</small><br><span id="outletAddress">West Mall Level 3</span><hr><small>Opening Hours</small><br>Daily 10:00 – 22:00 WIB<hr><small>Current Queue</small><br><span id="outletQueue">5 min estimated wait</span></div>
+ <div class="bottom"><button class="btn y f" data-action="order-at-outlet">Order at this outlet</button></div>
+</section>
+
+<section id="cart" class="screen">
+ <header><button class="back" data-go="menu">‹</button><b>Your Cart</b></header>
+ <div class="card y row sp"><span><small>Pickup Store</small><br><b id="cartStore">Grand Indonesia</b></span><span class="pill">ASAP · 5m</span></div>
+ <div id="cartItems"></div><p id="emptyCart" class="sub">Your cart is empty. Add a drink from the menu to get started.</p>
+ <button class="btn w" data-go="menu">+ Add another drink</button>
+ <div class="card row sp"><span>🎟 <b>Voucher HEMAT5</b><br><small>Save Rp 5.000 on orders &gt; Rp 30k</small></span><button class="btn y sm" id="applyV">Apply</button></div>
+ <label class="chk"><input type="checkbox" checked> Include carrier bag &amp; straw</label>
+ <input placeholder="Add note for barista (e.g. extra napkins)...">
+ <div class="card sum"><p><span>Subtotal</span><b id="subtotal">Rp 0</b></p><p><span>Voucher Discount</span><b id="disc">Rp 0</b></p><p><span>Service Fee</span><b>Rp 0</b></p><hr><p><span>Total</span><b id="tot">Rp 0</b></p></div>
+ <div class="bottom"><button class="btn y f" data-go="payment">Choose Payment · Rp 34.000</button></div>
+</section>
+
+<section id="payment" class="screen">
+ <header><button class="back" data-go="cart">‹</button><b>Payment</b></header>
+ <div class="card y row sp"><span><small>Total to pay</small><br><h2 id="paymentTotal">Rp 0</h2></span><span class="pill">⚡ Instant</span></div>
+ <b>QRIS (Recommended)</b>
+ <div class="card center"><b>Scan QRIS</b><img class="qr" src="Assets/Clean QR Box.png" alt="QR code for QRIS payment"><small>Works with GoPay, OVO, Dana, ShopeePay &amp; m-Banking</small></div>
+ <b>E-Wallets</b>
+ <div class="card pay on" data-method="QRIS"><span>QRIS</span><i></i></div><div class="card pay" data-method="GoPay"><span>GoPay</span><i></i></div><div class="card pay" data-method="OVO"><span>OVO</span><i></i></div>
+ <div class="bottom"><button class="btn y f" data-action="pay">Pay Rp 0</button></div>
+</section>
+
+<section id="confirmed" class="screen center">
+ <img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Order Confirmed!</h2><p class="sub" id="confirmedMessage">Your order is on its way to the barista.</p>
+ <div class="card y"><small>Your Queue Number</small><h1 id="queueNumber">A-024</h1><small id="confirmedSummary">Order placed successfully.</small></div>
+ <button class="btn y" data-go="status">Track my order</button><button class="btn w" data-go="home">Back to home</button>
+</section>
+
+<section id="status" class="screen">
+ <header class="c"><button class="back" data-go="home">‹</button><b>Live Status</b></header>
+ <div class="card y center"><small><span id="statusStore">Grand Indonesia</span> · Queue No.</small><h1 id="statusQueue">A-024</h1><span class="pill" id="est">Est. wait 3 min</span></div>
+ <div class="card steps" id="steps">
+  <p data-i="0"><i></i><span><b>In Queue</b><br><small>Waiting for a barista</small></span></p>
+  <p data-i="1"><i></i><span><b>Processing</b><br><small>Barista is making your drink</small></span></p>
+  <p data-i="2"><i></i><span><b>Hampir jadi! (Almost Ready)</b><br><small>Shaking your Fresh Lemonade now</small></span></p>
+  <p data-i="3"><i></i><span><b>Ready for Pickup</b><br><small>We'll buzz your phone when ready</small></span></p></div>
+ <div class="card g">🔔 Wait anywhere, we will alert you with sound &amp; vibration when it's ready.</div>
+ <div class="bottom col"><button class="btn red" id="cancelBtn" data-open="cancel">Cancel Order</button><button class="btn y" id="simBtn">Simulate Ready Alert</button></div>
+</section>
+
+<section id="ready" class="screen center full">
+ <span class="pill">🔔 Siap diambil!</span><img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Ready for Pickup!</h2>
+ <p class="sub" id="readyMessage">Head to the pickup counter and show your number.</p>
+ <div class="card w"><small>Show Queue Number</small><h1 id="readyQueue">A-024</h1><small id="readySummary">Your order is ready.</small></div>
+ <button class="btn k" data-action="picked-up">I've picked it up</button>
+</section>
+
+<section id="history" class="screen">
+ <header><button class="back" data-go="profile">‹</button><b>Order History</b></header>
+ <div class="grid2"><div class="card"><small>Total Orders</small><h2>12</h2><small>Since Aug 2026</small></div><div class="card"><small>Most Ordered</small><br><b>Fresh Lemonade</b><br><small>Ordered 5 times</small></div></div>
+ <div class="row chips" id="historyFilters"><button class="on" data-history="All">All (3)</button><button data-history="Completed">Completed</button><button data-history="Cancelled">Cancelled</button></div>
+ <div id="newHistory"></div>
+ <div class="row sp"><b>November 2026</b><small>Recent</small></div>
+ <div class="card history-entry" data-status="Completed"><div class="row sp"><b>Grand Indonesia</b><span class="pill g">Completed</span></div><b>Fresh Lemonade &amp; Sundae</b><br><small>2 items · Large · 50% Sugar<br>24 Nov 2026, 14:20 · #A-024</small><div class="row sp"><span><small>Total Paid</small><br><b>Rp 34.000</b></span><span><button class="btn w sm" data-receipt="A-024">Receipt</button> <button class="btn y sm" data-order-again="lemonade,sundae">Order Again?</button></span></div></div>
+ <div class="card history-entry" data-status="Completed"><div class="row sp"><b>Plaza Senayan</b><span class="pill g">Completed</span></div><b>Berry Blossom Tea</b><br><small>1 item · Regular · Less Ice<br>18 Nov 2026, 17:05 · #B-112</small><div class="row sp"><span><small>Total Paid</small><br><b>Rp 18.000</b></span><button class="btn y sm" data-order-again="berry">Order Again?</button></div></div>
+ <div class="row sp"><b>October 2026</b></div>
+ <div class="card history-entry" data-status="Cancelled"><div class="row sp"><b>Kota Kasablanka</b><span class="pill red">Cancelled</span></div><b>Tianlala Iced Coffee</b><br><small>1 item · Regular · Normal Sugar<br>29 Oct 2026, 09:40 · #C-089</small><div class="row sp"><span><small>Refunded</small><br><b>Rp 17.000</b></span><button class="btn y sm" data-order-again="coffee">Order Again?</button></div></div>
+</section>
+
+<section id="rewards" class="screen nav">
+ <h2>Rewards &amp; Activity</h2>
+ <div class="card y"><div class="row sp"><small>Tianlala Club · Nadia Putri</small><span class="pill">Sweet Tier</span></div><h1>120 pts</h1><div class="bar"><i style="width:80%"></i></div><small>30 pts more for a free Fresh Lemonade!</small></div>
+ <b>Your Vouchers</b>
+ <div class="card row sp"><span><b>HEMAT5 · Rp 5.000 Off</b><br><small>Valid until 30 Dec · Min. Rp 30.000</small></span><button class="btn y sm" data-action="use-voucher">Use</button></div>
+ <div class="row sp"><b>Order History</b><a data-go="history">All</a></div>
+ <div class="card row sp"><span><b>Grand Indonesia · A-024</b><br><small>Fresh Lemonade, Mango Sundae · Rp 34.000</small></span><button class="btn w sm" data-order-again="lemonade,sundae">Reorder</button></div>
+</section>
+
+<section id="profile" class="screen nav">
+ <h2>Profile &amp; Help</h2>
+ <div class="card y item"><div class="thumb"><img class="profile-mascot" src="Assets/mascott_tianlala.svg" alt=""></div><div><b>Nadia Putri</b><br><small>nadia@gmail.com · 0812 3456 7890</small></div></div>
+ <div class="card"><b>Settings &amp; Alerts</b>
+  <p class="set">Order Ready Alerts &amp; Vibration <span class="tg on" role="switch" aria-label="Order ready alerts"></span></p>
+  <p class="set">Large Text Mode (Accessibility) <span class="tg" id="bigText" role="switch" aria-label="Large text mode"></span></p>
+  <button class="set setting-action" data-go="stores">Default Outlet: <span id="profileStore">Grand Indonesia</span> ›</button></div>
+  <button class="card set setting-action" data-action="help">FAQ &amp; Customer Care ›</button>
+  <button class="btn w red-o" data-action="logout">Log Out</button>
+</section>
+
+<div class="sheetwrap" id="guest"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Login to add to your cart</h2><p class="sub">You're browsing as a guest. Sign in or create an account to place your order, track your queue, and earn sweet points.</p><button class="btn y" data-close data-go="login">Login</button><button class="btn w" data-close data-go="register">Register New Account</button><a data-close data-dismiss-auth>Maybe later</a></div></div>
+
+<div class="sheetwrap" id="cancel"><div class="sheet"><h2>Why are you cancelling?</h2><p class="sub l">Let us know so we can improve your next Tianlala visit.</p><div class="opts col" data-g="why"><span class="on">Wait time is too long</span><span>Changed my mind</span><span>Ordered at wrong outlet</span><span>Want to change drink</span></div><button class="btn red" id="confirmCancel">Confirm Cancel Order</button><center><a data-close>Keep Order</a></center></div></div>
+
+<div class="sheetwrap" id="cancelled"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Order Cancelled</h2><p class="sub" id="cancelledMessage">Your order has been cancelled. Your payment is refunded automatically.</p><div class="card sum"><p><span>Refund Amount</span><b id="refundAmount">Rp 0</b></p><p><span>Method</span><b id="refundMethod">QRIS · Instant</b></p><p><span>Reason</span><b id="cancelReason">Cancelled by customer</b></p></div><button class="btn y" data-close data-go="menu">Order Again</button><button class="btn w" data-close data-go="history">View Order History</button><a data-close data-go="home">Back to Home</a></div></div>
+
+<div class="sheetwrap" id="notice"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2 id="noticeTitle">Tianlala</h2><p class="sub" id="noticeText"></p><button class="btn y" data-close>Okay</button></div></div>
+
+</div><script src="script.js"></script></body></html>
