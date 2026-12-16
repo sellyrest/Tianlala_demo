@@ -36,7 +36,7 @@
 
 <section id="home" class="screen nav">
  <header><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><div><small>Tanpa antre, tetap seru</small><br><b>Mau minum apa hari ini?</b></div></header>
- <div class="row"><button class="pill" data-go="stores">Grand Indonesia ⌄</button><span class="pill g">Open · 5 min wait</span></div>
+ <div class="row sp"><button class="pill" data-go="stores">Grand Indonesia ⌄</button><span class="pill g">Open · 5 min wait</span></div>
  <div class="card y big home-banner"><div class="banner-copy"><small>All The Sweet Hits</small><h2>Tianlala Fresh<br>Tea &amp; Ice Cream</h2><p>Order ahead, skip the wait.</p><button class="btn k" data-go="menu">Order Now →</button></div><img class="banner-mascot" src="Assets/mascott_tianlala.svg" alt="Tianlala mascot"></div>
  <div class="row sp"><b>Categories</b><a data-go="menu">View menu</a></div>
  <div class="row cats">
@@ -63,7 +63,11 @@
 <section id="menu" class="screen nav">
  <header><div><small>All The Sweet Hits</small><br><b>Tianlala Menu</b></div><span class="pill" id="menuStatus">Guest Demo</span></header>
  <div class="search-field"><img src="Assets/search_icon.svg" alt="" aria-hidden="true"><input id="menuSearch" placeholder="Craving lemonade, sundae, latte?" aria-label="Search drinks"></div>
- <div class="row chips" id="menuFilters"><button class="on" data-filter="All">All Hits</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
+ <div class="category-slider" aria-label="Menu categories">
+  <button class="category-scroll" type="button" data-scroll-category="-1" aria-label="Scroll categories left" disabled>‹</button>
+  <div class="row chips" id="menuFilters"><button class="on" data-filter="All">All Hits</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
+  <button class="category-scroll" type="button" data-scroll-category="1" aria-label="Scroll categories right" disabled>›</button>
+ </div>
  <div class="row sp"><b>Signature Picks</b><small>Ready in 5 min</small></div>
  <div id="menuItems"></div>
  <div class="cartbar" data-go="cart" id="menuCartBar"><span class="cart-label"><img src="Assets/icons/cart_icon.svg" alt="" aria-hidden="true"><span>View Cart</span></span><b>Rp 0</b></div>
@@ -165,7 +169,7 @@
 </section>
 
 <section id="profile" class="screen nav">
- <h2>Profile &amp; Help</h2>
+ <h2>Profile</h2>
  <div class="card y item profile-summary"><div class="thumb"><img class="profile-mascot" src="Assets/mascott_tianlala.svg" alt=""></div><div><b id="profileName">Nadia Putri</b><br><small id="profileContact">nadia@gmail.com · 0812 3456 7890</small></div></div>
  <button class="btn w" data-go="edit-profile">Edit Profile</button>
  <div class="card"><b>Settings &amp; Alerts</b>
@@ -173,7 +177,6 @@
   <p class="set">Large Text Mode (Accessibility) <span class="tg" id="bigText" role="switch" aria-label="Large text mode"></span></p>
   <p class="set">Dark Mode <span class="tg" id="darkMode" role="switch" aria-label="Dark mode"></span></p>
   <button class="set setting-action" data-go="stores">Default Outlet: <span id="profileStore">Grand Indonesia</span> ›</button></div>
-  <button class="card set setting-action" data-go="help">FAQ &amp; Customer Care ›</button>
   <button class="btn w red-o" data-action="logout">Log Out</button>
 </section>
 
@@ -187,22 +190,30 @@
  <div class="bottom"><button class="btn y f" id="saveProfile">Save Changes</button></div>
 </section>
 
-<section id="help" class="screen">
- <header><button class="back" data-go="profile">‹</button><b>Help Center</b></header>
- <p class="sub l">Find quick answers or contact our customer care team.</p>
- <h3>Frequently Asked Questions</h3>
- <div class="faq-list">
-  <details class="card"><summary>How do I track my order?</summary><p>Open <b>Status</b> after checkout. You can also find active and completed orders in <b>Order History</b>.</p></details>
-  <details class="card"><summary>Can I change or cancel an order?</summary><p>You can edit items before checkout or cancel while the order is still in the In Queue or Processing stage.</p></details>
-  <details class="card"><summary>Where can I change my pickup outlet?</summary><p>Open <b>Stores</b>, choose an outlet, then select <b>Order Here</b>. You can also set it as your default outlet.</p></details>
-  <details class="card"><summary>How do I use a voucher?</summary><p>Add items worth at least Rp 30.000, open your cart, and tap <b>Apply</b> on the HEMAT5 voucher.</p></details>
+<button id="helpFab" class="help-fab" type="button" data-action="toggle-help-chat" aria-label="Open FAQ and Customer Care" aria-controls="helpChat" aria-expanded="false">
+ <img src="Assets/logo_tianlala_login.svg" alt="" aria-hidden="true">
+</button>
+<aside id="helpChat" class="help-chat" aria-labelledby="helpChatTitle" aria-hidden="true">
+ <header class="help-chat-header">
+  <img src="Assets/logo_tianlala_login.svg" alt="" aria-hidden="true">
+  <div><b id="helpChatTitle">FAQ &amp; Customer Care</b><br><small>How can we help?</small></div>
+  <button id="helpChatClose" class="help-chat-close" type="button" data-action="close-help-chat" aria-label="Close FAQ and Customer Care">×</button>
+ </header>
+ <div class="help-chat-content">
+  <h3>Frequently Asked Questions</h3>
+  <div class="faq-list">
+   <details class="card"><summary>How do I track my order?</summary><p>Open <b>Status</b> after checkout. You can also find active and completed orders in <b>Order History</b>.</p></details>
+   <details class="card"><summary>Can I change or cancel an order?</summary><p>You can edit items before checkout or cancel while the order is still in the In Queue or Processing stage.</p></details>
+   <details class="card"><summary>Where can I change my pickup outlet?</summary><p>Open <b>Stores</b>, choose an outlet, then select <b>Order Here</b>. You can also set it as your default outlet.</p></details>
+   <details class="card"><summary>How do I use a voucher?</summary><p>Add items worth at least Rp 30.000, open your cart, and tap <b>Apply</b> on the HEMAT5 voucher.</p></details>
+  </div>
+  <h3>Customer Care</h3>
+  <div class="card customer-care">
+   <b>Need more help?</b><p class="sub l">Our support team is available daily, 09:00–21:00 WIB.</p>
+   <button class="btn w" data-action="contact-chat">Chat with Customer Care</button>
+  </div>
  </div>
- <h3>Customer Care</h3>
- <div class="card customer-care">
-  <b>Need more help?</b><p class="sub l">Our support team is available daily, 09:00–21:00 WIB.</p>
-  <button class="btn w" data-action="contact-chat">Chat with Customer Care</button>
- </div>
-</section>
+</aside>
 
 <div class="sheetwrap" id="guest"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Login to add to your cart</h2><p class="sub">You're browsing as a guest. Sign in or create an account to place your order, track your queue, and earn sweet points.</p><button class="btn y" data-close data-go="login">Login</button><button class="btn w" data-close data-go="register">Register New Account</button><a data-close data-dismiss-auth>Maybe later</a></div></div>
 

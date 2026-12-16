@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rp=n=>'Rp '+n.toLocaleString('id-ID');
+const NAV_TRANSITION_MS=220;
 
 const DRINKS=[
   {id:'lemonade',image:'Assets/photo_menu/Fresh Lemonade.png',n:'Fresh Lemonade',c:'Fruit Tea',p:15000,r:'4.9',t:'#1 Best Seller',d:'Hand pressed fresh lemons with signature tea.'},
@@ -22,6 +23,7 @@ let loggedIn=false,pendingIntent=null,cart=[],selectedStore=STORES[0],outletStor
 let selectedDrink=DRINKS[0],editingCartId=null,qty=1;
 let selectedMenuCategory='All',selectedPopularCategory='All',selectedStoreRegion='All';
 let appliedVoucher=false,selectedPayment='QRIS',currentOrder=null,orderNumber=24,timers=[];
+let navTransitionId=0;
 
 const getDrink=id=>DRINKS.find(d=>d.id===id)||DRINKS[0];
 const renderDrinkCard=(d,compact)=>`<div class="card ${compact?'':'item'}" data-category-name="${d.c}">
@@ -38,6 +40,19 @@ function renderMenu(){
     (!search||(d.n+' '+d.c).toLowerCase().includes(search)));
   $('#menuItems').innerHTML=items.length?items.map(d=>renderDrinkCard(d,false)).join(''):
     '<div class="card">No drinks match your search. Try another name or category.</div>';
+  updateCategorySlider();
+}
+function updateCategorySlider(){
+  const strip=$('#menuFilters');
+  if(!strip)return;
+  const slider=strip.closest('.category-slider');
+  const canScroll=strip.scrollWidth>strip.clientWidth+1;
+  slider.querySelectorAll('[data-scroll-category]').forEach(button=>{
+    button.hidden=!canScroll;
+    button.disabled=!canScroll||
+      (Number(button.dataset.scrollCategory)<0?strip.scrollLeft<=1:
+        strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1);
+  });
 }
 function renderPopular(){
   const items=DRINKS.filter((d,i)=>i>0&&(selectedPopularCategory==='All'||d.c===selectedPopularCategory));
@@ -82,7 +97,7 @@ const NAV=[
 ];
 $$('.screen.nav').forEach(screen=>{
   const id=screen.id;
-  screen.insertAdjacentHTML('afterend',`<nav class="nav-bar" data-for="${id}" aria-label="Main navigation">
+  screen.insertAdjacentHTML('afterend',`<nav class="nav-bar is-hidden" data-for="${id}" aria-label="Main navigation">
     ${NAV.map(([target,label,icon])=>`<button type="button" class="nav-link" data-go="${target}" aria-label="${label}">
       <img src="${icon}" alt=""><span>${label}</span></button>`).join('')}
   </nav>`);
@@ -94,6 +109,22 @@ function showNotice(title,message){
   $('#noticeTitle').textContent=title;
   $('#noticeText').textContent=message;
   open('notice');
+}
+function setHelpChatOpen(isOpen,restoreFocus=true){
+  const panel=$('#helpChat');
+  const button=$('#helpFab');
+  panel.classList.toggle('open',isOpen);
+  panel.setAttribute('aria-hidden',String(!isOpen));
+  button.setAttribute('aria-expanded',String(isOpen));
+  if(isOpen){
+    requestAnimationFrame(()=>{
+      if(panel.classList.contains('open'))$('#helpChatClose').focus();
+    });
+  }else if(restoreFocus&&button.classList.contains('visible')){
+    requestAnimationFrame(()=>{
+      if(!panel.classList.contains('open')&&button.classList.contains('visible'))button.focus();
+    });
+  }
 }
 function go(id){
   const screen=$('#'+id);
@@ -120,10 +151,26 @@ function go(id){
     return;
   }
   $$('.screen').forEach(s=>s.classList.toggle('active',s===screen));
+  $('#helpFab').classList.toggle('visible',id==='profile');
+  if(id!=='profile'&&$('#helpChat').classList.contains('open'))setHelpChatOpen(false,false);
   const navTarget=id==='popular'?'home':id;
+  const navTransition=++navTransitionId;
   $$('.nav-bar').forEach(nav=>{
     const active=nav.dataset.for===navTarget;
-    nav.style.display=active?'flex':'none';
+    clearTimeout(nav.hideTimer);
+    if(active){
+      nav.style.display='flex';
+      requestAnimationFrame(()=>{
+        if(navTransition===navTransitionId&&nav.dataset.for===navTarget)nav.classList.remove('is-hidden');
+      });
+    }else{
+      nav.classList.add('is-hidden');
+      if(nav.style.display!=='none'){
+        nav.hideTimer=setTimeout(()=>{
+          if(nav.classList.contains('is-hidden'))nav.style.display='none';
+        },NAV_TRANSITION_MS);
+      }
+    }
     nav.querySelectorAll('.nav-link').forEach(link=>{
       const current=link.dataset.go===navTarget;
       link.classList.toggle('on',current);
@@ -132,6 +179,7 @@ function go(id){
     });
   });
   screen.scrollTo(0,0);
+  if(id==='menu')requestAnimationFrame(updateCategorySlider);
   if(id==='status')startStatus();
 }
 
@@ -326,6 +374,7 @@ renderMenu();
 renderPopular();
 renderStores();
 refreshCart();
+updateCategorySlider();
 
 document.addEventListener('click',event=>{
   const target=event.target.closest('button,a,[data-go],.opts span,.card.pay,.tg,.cartbar');
@@ -333,6 +382,14 @@ document.addEventListener('click',event=>{
 
   if(target.matches('[data-auth-success]')){completeLogin();return}
   if(target.matches('[data-dismiss-auth]')){pendingIntent=null;close();return}
+  if(target.matches('[data-action="toggle-help-chat"]')){
+    setHelpChatOpen(!$('#helpChat').classList.contains('open'));
+    return;
+  }
+  if(target.matches('[data-action="close-help-chat"]')){
+    setHelpChatOpen(false);
+    return;
+  }
   if(target.matches('#saveProfile')){
     const name=$('#editName').value.trim();
     const email=$('#editEmail').value.trim();
@@ -372,10 +429,6 @@ document.addEventListener('click',event=>{
   }
   if(target.matches('[data-action="logout"]')){
     loggedIn=false;pendingIntent=null;$('#menuStatus').textContent='Guest Demo';close();go('login');return;
-  }
-  if(target.matches('[data-action="help"]')){
-    showNotice('Tianlala Help','Customer care is not connected in this demo. Use Order History to review test orders.');
-    return;
   }
   if(target.matches('[data-action="contact-chat"]')){
     showNotice('Customer Care','Chat support is available daily from 09:00–21:00 WIB. This demo will not send external messages.');
@@ -468,6 +521,11 @@ document.addEventListener('click',event=>{
     $('#storeFilters').querySelectorAll('[data-region]').forEach(button=>button.classList.toggle('on',button===target));
     renderStores();return;
   }
+  if(target.matches('[data-scroll-category]')){
+    const strip=$('#menuFilters');
+    strip.scrollBy({left:Number(target.dataset.scrollCategory)*180,behavior:'smooth'});
+    return;
+  }
   if(target.matches('[data-history]')){updateHistoryFilter(target.dataset.history);return}
   if(target.matches('[data-store-details]')){
     const store=STORES.find(item=>item.id===target.dataset.storeDetails);
@@ -505,6 +563,8 @@ document.addEventListener('click',event=>{
 
 $('#menuSearch').addEventListener('input',renderMenu);
 $('#storeSearch').addEventListener('input',renderStores);
+$('#menuFilters').addEventListener('scroll',updateCategorySlider,{passive:true});
+window.addEventListener('resize',updateCategorySlider);
 $('#simBtn').setAttribute('type','button');
 $$('.tg').forEach(toggle=>{
   toggle.setAttribute('role','switch');
@@ -512,6 +572,10 @@ $$('.tg').forEach(toggle=>{
   toggle.setAttribute('aria-checked',String(toggle.classList.contains('on')));
 });
 document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&$('#helpChat').classList.contains('open')){
+    setHelpChatOpen(false);
+    return;
+  }
   const toggle=event.target.closest('.tg');
   if(toggle&&(event.key==='Enter'||event.key===' ')){
     event.preventDefault();toggle.click();
