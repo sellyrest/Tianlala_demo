@@ -287,7 +287,7 @@ function refreshCart(){
     <div class="cart-controls"><button class="btn w sm" data-edit-item="${item.cartId}">Edit</button>
     <div class="step s"><button data-cart-change="-1" data-item="${item.cartId}" aria-label="Remove one">−</button>
     <span>${item.qty}</span><button data-cart-change="1" data-item="${item.cartId}" aria-label="Add one">+</button></div>
-    <button class="remove-item" data-remove-item="${item.cartId}">Remove</button></div></div>`).join('');
+    <button class="btn red sm remove-item" data-remove-item="${item.cartId}">Remove</button></div></div>`).join('');
   $('#emptyCart').style.display=cart.length?'none':'block';
   $('#subtotal').textContent=rp(subtotal);
   $('#disc').textContent=discount?`− ${rp(discount)}`:rp(0);

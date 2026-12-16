@@ -61,6 +61,7 @@ header.c{justify-content:flex-start}header.c b{margin:0 auto}
 .chips button.on,.opts span.on{background:var(--y);font-weight:700}
 .category-slider{display:flex;align-items:center;gap:6px;min-width:0}
 .category-slider .chips{min-width:0;flex:1}
+.category-slider .chips button{min-height:44px;padding:9px 16px;font-size:.9rem;font-weight:650}
 .category-scroll{width:26px;height:30px;flex-shrink:0;border:1px solid var(--k);border-radius:9px;background:var(--surface);color:var(--k);font-size:1.2rem;line-height:1;cursor:pointer}
 .category-scroll:disabled{opacity:.35;cursor:default}
 .category-scroll[hidden]{display:none}
@@ -104,10 +105,13 @@ header.c{justify-content:flex-start}header.c b{margin:0 auto}
 .setting-action{width:100%;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .store-actions{margin-top:8px}
 .cart-controls{display:flex;flex-direction:column;align-items:center;gap:4px}
-.remove-item{border:0;background:transparent;color:var(--r);font-size:.72rem;text-decoration:underline;cursor:pointer}
+.remove-item{width:auto;white-space:nowrap}
 .form-error{color:var(--r);font-size:.8rem;min-height:1em;text-align:left}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
-.screen.nav #menuItems,.screen.nav #topPicks{padding-bottom:84px}
+.screen.nav #topPicks{padding-bottom:84px}
+#menu.screen{overflow:hidden}
+#menuItems{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:8px}
+#menuItems::-webkit-scrollbar{display:none}
 .card.setting-action{border:2px solid var(--k);background:#fff;text-align:left}
 @media(max-width:360px){
  .home-banner{grid-template-columns:minmax(0,1fr) 78px;gap:8px;padding:12px}
@@ -115,6 +119,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1a1a
  .home-banner h2{font-size:1.15rem}
  .home-banner p{font-size:.75rem}
  .home-banner .btn.k{min-width:132px;padding:10px 14px}
+}
+@media(max-width:499px){
+ .nav-bar{position:fixed;left:50%;right:auto;bottom:0;width:min(100vw,390px);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translate(-50%,0)}
+ .nav-bar.is-hidden{transform:translate(-50%,100%)}
 }
 
 .profile-summary{align-items:center}
