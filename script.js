@@ -24,6 +24,7 @@ let selectedDrink=DRINKS[0],editingCartId=null,qty=1;
 let selectedMenuCategory='All',selectedPopularCategory='All',selectedStoreRegion='All';
 let appliedVoucher=false,selectedPayment='QRIS',currentOrder=null,orderNumber=24,timers=[];
 let navTransitionId=0;
+let menuListScrollTop=0;
 
 const getDrink=id=>DRINKS.find(d=>d.id===id)||DRINKS[0];
 const renderDrinkCard=(d,compact)=>`<div class="card ${compact?'':'item'}" data-category-name="${d.c}">
@@ -53,6 +54,34 @@ function updateCategorySlider(){
       (Number(button.dataset.scrollCategory)<0?strip.scrollLeft<=1:
         strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1);
   });
+}
+function setMenuNavHidden(hidden){
+  const menu=$('#menu');
+  const nav=$$('.nav-bar').find(item=>item.dataset.for==='menu');
+  if(!menu||!nav)return;
+  menu.classList.toggle('nav-hidden',hidden);
+  clearTimeout(nav.hideTimer);
+  if(hidden){
+    nav.classList.add('is-hidden');
+    nav.hideTimer=setTimeout(()=>{
+      if(menu.classList.contains('nav-hidden')&&$('#menu').classList.contains('active'))
+        nav.style.display='none';
+    },NAV_TRANSITION_MS);
+    return;
+  }
+  nav.style.display='flex';
+  requestAnimationFrame(()=>{
+    if($('#menu').classList.contains('active')&&!menu.classList.contains('nav-hidden'))
+      nav.classList.remove('is-hidden');
+  });
+}
+function handleMenuListScroll(){
+  const list=$('#menuItems');
+  const current=list.scrollTop;
+  if(current<=4)setMenuNavHidden(false);
+  else if(current>menuListScrollTop+1)setMenuNavHidden(true);
+  else if(current<menuListScrollTop-1)setMenuNavHidden(false);
+  menuListScrollTop=current;
 }
 function renderPopular(){
   const items=DRINKS.filter((d,i)=>i>0&&(selectedPopularCategory==='All'||d.c===selectedPopularCategory));
@@ -151,6 +180,11 @@ function go(id){
     return;
   }
   $$('.screen').forEach(s=>s.classList.toggle('active',s===screen));
+  if(id==='menu'){
+    menuListScrollTop=0;
+    $('#menuItems').scrollTop=0;
+    screen.classList.remove('nav-hidden');
+  }
   $('#helpFab').classList.toggle('visible',id==='profile');
   if(id!=='profile'&&$('#helpChat').classList.contains('open'))setHelpChatOpen(false,false);
   const navTarget=id==='popular'?'home':id;
@@ -287,7 +321,7 @@ function refreshCart(){
     <div class="cart-controls"><button class="btn w sm" data-edit-item="${item.cartId}">Edit</button>
     <div class="step s"><button data-cart-change="-1" data-item="${item.cartId}" aria-label="Remove one">−</button>
     <span>${item.qty}</span><button data-cart-change="1" data-item="${item.cartId}" aria-label="Add one">+</button></div>
-    <button class="btn red sm remove-item" data-remove-item="${item.cartId}">Remove</button></div></div>`).join('');
+    <button class="btn red-o sm remove-item" data-remove-item="${item.cartId}">Remove</button></div></div>`).join('');
   $('#emptyCart').style.display=cart.length?'none':'block';
   $('#subtotal').textContent=rp(subtotal);
   $('#disc').textContent=discount?`− ${rp(discount)}`:rp(0);
@@ -564,6 +598,7 @@ document.addEventListener('click',event=>{
 $('#menuSearch').addEventListener('input',renderMenu);
 $('#storeSearch').addEventListener('input',renderStores);
 $('#menuFilters').addEventListener('scroll',updateCategorySlider,{passive:true});
+$('#menuItems').addEventListener('scroll',handleMenuListScroll,{passive:true});
 window.addEventListener('resize',updateCategorySlider);
 $('#simBtn').setAttribute('type','button');
 $$('.tg').forEach(toggle=>{
