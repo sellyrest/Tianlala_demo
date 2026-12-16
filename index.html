@@ -27,7 +27,7 @@
 </section>
 
 <section id="created" class="screen center">
- <div class="card green">✔ Account created!<br><small>Sign in with your new credentials to start ordering.</small></div>
+ <div class="card green"><img class="inline-icon" src="Assets/icons/check_icon.svg" alt="" aria-hidden="true"><b>Account created!</b><br><small>Sign in with your new credentials to start ordering.</small></div>
  <img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Welcome, Nadia!</h2>
  <label>Email or Phone</label><input value="nadia@gmail.com">
  <label>Password</label><input value="password123" type="password">
@@ -57,16 +57,16 @@
  <div class="row chips" id="popularFilters"><button class="on" data-filter="All">All</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
  <div class="row sp"><b>Top Picks</b><small>Updated weekly</small></div>
  <div id="topPicks"></div>
- <div class="cartbar" data-go="cart" id="popularCartBar">🛍 View Cart <b>Rp 0</b></div>
+ <div class="cartbar" data-go="cart" id="popularCartBar"><span class="cart-label"><img src="Assets/icons/cart_icon.svg" alt="" aria-hidden="true"><span>View Cart</span></span><b>Rp 0</b></div>
 </section>
 
 <section id="menu" class="screen nav">
  <header><div><small>All The Sweet Hits</small><br><b>Tianlala Menu</b></div><span class="pill" id="menuStatus">Guest Demo</span></header>
- <input id="menuSearch" placeholder="🔍 Craving lemonade, sundae, latte?" aria-label="Search drinks">
+ <div class="search-field"><img src="Assets/search_icon.svg" alt="" aria-hidden="true"><input id="menuSearch" placeholder="Craving lemonade, sundae, latte?" aria-label="Search drinks"></div>
  <div class="row chips" id="menuFilters"><button class="on" data-filter="All">All Hits</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
  <div class="row sp"><b>Signature Picks</b><small>Ready in 5 min</small></div>
  <div id="menuItems"></div>
- <div class="cartbar" data-go="cart" id="menuCartBar">🛍 View Cart <b>Rp 0</b></div>
+ <div class="cartbar" data-go="cart" id="menuCartBar"><span class="cart-label"><img src="Assets/icons/cart_icon.svg" alt="" aria-hidden="true"><span>View Cart</span></span><b>Rp 0</b></div>
 </section>
 
 <section id="custom" class="screen">
@@ -83,14 +83,14 @@
 
 <section id="stores" class="screen nav">
  <small>130+ Outlets · Pick where to pick up</small><h2>Choose Outlet</h2>
- <input id="storeSearch" placeholder="🔍 Search mall, street, or area..." aria-label="Search outlets">
+ <div class="search-field"><img src="Assets/search_icon.svg" alt="" aria-hidden="true"><input id="storeSearch" placeholder="Search mall, street, or area..." aria-label="Search outlets"></div>
  <div class="row chips" id="storeFilters"><button class="on" data-region="All">All Outlets</button><button data-region="Central Jakarta">Central Jakarta</button><button data-region="South Jakarta">South Jakarta</button></div>
  <div id="storeList"></div>
 </section>
 
 <section id="outlet" class="screen">
  <header><button class="back" data-go="stores">‹</button><b>Outlet Details</b></header>
- <div class="card y center">📍<br><b id="outletHeadline">Grand Indonesia · 0.4 km</b><br><small>Pickup outlet details</small></div>
+ <div class="card y center outlet-location"><img src="Assets/locations_icon.svg" alt="" aria-hidden="true"><div><b id="outletHeadline">Grand Indonesia · 0.4 km</b><br><small>Pickup outlet details</small></div></div>
  <div class="row sp"><h2 id="outletName">Grand Indonesia</h2><span class="pill g">Open</span></div>
  <div class="card"><small>Address</small><br><span id="outletAddress">West Mall Level 3</span><hr><small>Opening Hours</small><br>Daily 10:00 – 22:00 WIB<hr><small>Current Queue</small><br><span id="outletQueue">5 min estimated wait</span></div>
  <div class="bottom"><button class="btn y f" data-action="order-at-outlet">Order at this outlet</button></div>
@@ -101,7 +101,7 @@
  <div class="card y row sp"><span><small>Pickup Store</small><br><b id="cartStore">Grand Indonesia</b></span><span class="pill">ASAP · 5m</span></div>
  <div id="cartItems"></div><p id="emptyCart" class="sub">Your cart is empty. Add a drink from the menu to get started.</p>
  <button class="btn w" data-go="menu">+ Add another drink</button>
- <div class="card row sp"><span>🎟 <b>Voucher HEMAT5</b><br><small>Save Rp 5.000 on orders &gt; Rp 30k</small></span><button class="btn y sm" id="applyV">Apply</button></div>
+ <div class="card row sp"><span><img class="inline-icon ticket-icon" src="Assets/icons/ticket_icon.svg" alt="" aria-hidden="true"><b>Voucher HEMAT5</b><br><small>Save Rp 5.000 on orders &gt; Rp 30k</small></span><button class="btn y sm" id="applyV">Apply</button></div>
  <label class="chk"><input type="checkbox" checked> Include carrier bag &amp; straw</label>
  <input placeholder="Add note for barista (e.g. extra napkins)...">
  <div class="card sum"><p><span>Subtotal</span><b id="subtotal">Rp 0</b></p><p><span>Voucher Discount</span><b id="disc">Rp 0</b></p><p><span>Service Fee</span><b>Rp 0</b></p><hr><p><span>Total</span><b id="tot">Rp 0</b></p></div>
@@ -110,7 +110,7 @@
 
 <section id="payment" class="screen">
  <header><button class="back" data-go="cart">‹</button><b>Payment</b></header>
- <div class="card y row sp"><span><small>Total to pay</small><br><h2 id="paymentTotal">Rp 0</h2></span><span class="pill">⚡ Instant</span></div>
+ <div class="card y row sp"><span><small>Total to pay</small><br><h2 id="paymentTotal">Rp 0</h2></span><span class="pill"><img class="inline-icon bolt-icon" src="Assets/icons/bolt_icon.svg" alt="" aria-hidden="true">Instant</span></div>
  <b>QRIS (Recommended)</b>
  <div class="card center"><b>Scan QRIS</b><img class="qr" src="Assets/Clean QR Box.png" alt="QR code for QRIS payment"><small>Works with GoPay, OVO, Dana, ShopeePay &amp; m-Banking</small></div>
  <b>E-Wallets</b>
@@ -132,12 +132,12 @@
   <p data-i="1"><i></i><span><b>Processing</b><br><small>Barista is making your drink</small></span></p>
   <p data-i="2"><i></i><span><b>Hampir jadi! (Almost Ready)</b><br><small>Shaking your Fresh Lemonade now</small></span></p>
   <p data-i="3"><i></i><span><b>Ready for Pickup</b><br><small>We'll buzz your phone when ready</small></span></p></div>
- <div class="card g">🔔 Wait anywhere, we will alert you with sound &amp; vibration when it's ready.</div>
+ <div class="card g"><img class="inline-icon bell-icon" src="Assets/icons/bell_icon.svg" alt="" aria-hidden="true">Wait anywhere, we will alert you with sound &amp; vibration when it's ready.</div>
  <div class="bottom col"><button class="btn red" id="cancelBtn" data-open="cancel">Cancel Order</button><button class="btn y" id="simBtn">Simulate Ready Alert</button></div>
 </section>
 
 <section id="ready" class="screen center full">
- <span class="pill">🔔 Siap diambil!</span><img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Ready for Pickup!</h2>
+ <span class="pill"><img class="inline-icon bell-icon" src="Assets/icons/bell_icon.svg" alt="" aria-hidden="true">Siap diambil!</span><img class="brand-logo" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Ready for Pickup!</h2>
  <p class="sub" id="readyMessage">Head to the pickup counter and show your number.</p>
  <div class="card w"><small>Show Queue Number</small><h1 id="readyQueue">A-024</h1><small id="readySummary">Your order is ready.</small></div>
  <button class="btn k" data-action="picked-up">I've picked it up</button>
@@ -166,13 +166,42 @@
 
 <section id="profile" class="screen nav">
  <h2>Profile &amp; Help</h2>
- <div class="card y item"><div class="thumb"><img class="profile-mascot" src="Assets/mascott_tianlala.svg" alt=""></div><div><b>Nadia Putri</b><br><small>nadia@gmail.com · 0812 3456 7890</small></div></div>
+ <div class="card y item profile-summary"><div class="thumb"><img class="profile-mascot" src="Assets/mascott_tianlala.svg" alt=""></div><div><b id="profileName">Nadia Putri</b><br><small id="profileContact">nadia@gmail.com · 0812 3456 7890</small></div></div>
+ <button class="btn w" data-go="edit-profile">Edit Profile</button>
  <div class="card"><b>Settings &amp; Alerts</b>
   <p class="set">Order Ready Alerts &amp; Vibration <span class="tg on" role="switch" aria-label="Order ready alerts"></span></p>
   <p class="set">Large Text Mode (Accessibility) <span class="tg" id="bigText" role="switch" aria-label="Large text mode"></span></p>
+  <p class="set">Dark Mode <span class="tg" id="darkMode" role="switch" aria-label="Dark mode"></span></p>
   <button class="set setting-action" data-go="stores">Default Outlet: <span id="profileStore">Grand Indonesia</span> ›</button></div>
-  <button class="card set setting-action" data-action="help">FAQ &amp; Customer Care ›</button>
+  <button class="card set setting-action" data-go="help">FAQ &amp; Customer Care ›</button>
   <button class="btn w red-o" data-action="logout">Log Out</button>
+</section>
+
+<section id="edit-profile" class="screen">
+ <header><button class="back" data-go="profile">‹</button><b>Edit Profile</b></header>
+ <div class="card y item"><div class="thumb"><img class="profile-mascot" src="Assets/mascott_tianlala.svg" alt=""></div><div><b>Profile Photo</b><br><small>Managed through your Tianlala account</small></div></div>
+ <label for="editName">Full Name</label><input id="editName" value="Nadia Putri" autocomplete="name">
+ <label for="editEmail">Email</label><input id="editEmail" type="email" value="nadia@gmail.com" autocomplete="email">
+ <label for="editPhone">Phone Number</label><input id="editPhone" type="tel" value="0812 3456 7890" autocomplete="tel">
+ <p class="form-error" id="profileError" aria-live="polite"></p>
+ <div class="bottom"><button class="btn y f" id="saveProfile">Save Changes</button></div>
+</section>
+
+<section id="help" class="screen">
+ <header><button class="back" data-go="profile">‹</button><b>Help Center</b></header>
+ <p class="sub l">Find quick answers or contact our customer care team.</p>
+ <h3>Frequently Asked Questions</h3>
+ <div class="faq-list">
+  <details class="card"><summary>How do I track my order?</summary><p>Open <b>Status</b> after checkout. You can also find active and completed orders in <b>Order History</b>.</p></details>
+  <details class="card"><summary>Can I change or cancel an order?</summary><p>You can edit items before checkout or cancel while the order is still in the In Queue or Processing stage.</p></details>
+  <details class="card"><summary>Where can I change my pickup outlet?</summary><p>Open <b>Stores</b>, choose an outlet, then select <b>Order Here</b>. You can also set it as your default outlet.</p></details>
+  <details class="card"><summary>How do I use a voucher?</summary><p>Add items worth at least Rp 30.000, open your cart, and tap <b>Apply</b> on the HEMAT5 voucher.</p></details>
+ </div>
+ <h3>Customer Care</h3>
+ <div class="card customer-care">
+  <b>Need more help?</b><p class="sub l">Our support team is available daily, 09:00–21:00 WIB.</p>
+  <button class="btn w" data-action="contact-chat">Chat with Customer Care</button>
+ </div>
 </section>
 
 <div class="sheetwrap" id="guest"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Login to add to your cart</h2><p class="sub">You're browsing as a guest. Sign in or create an account to place your order, track your queue, and earn sweet points.</p><button class="btn y" data-close data-go="login">Login</button><button class="btn w" data-close data-go="register">Register New Account</button><a data-close data-dismiss-auth>Maybe later</a></div></div>

@@ -98,6 +98,14 @@ function showNotice(title,message){
 function go(id){
   const screen=$('#'+id);
   if(!screen)return;
+  if(id==='edit-profile'){
+    $('#editName').value=$('#profileName').textContent;
+    const contact=$('#profileContact').textContent;
+    const parts=contact.split(' · ');
+    $('#editEmail').value=parts[0]||'';
+    $('#editPhone').value=parts[1]||'';
+    $('#profileError').textContent='';
+  }
   if(id==='cart'&&!loggedIn){
     pendingIntent={type:'openCart'};
     open('guest');
@@ -220,7 +228,9 @@ function refreshCart(){
   const subtotal=cartSubtotal(),discount=cartDiscount();
   ['menuCartBar','popularCartBar'].forEach(id=>{
     const bar=$('#'+id);
-    bar.innerHTML=`🛍 ${quantity?quantity+' item'+(quantity===1?'':'s')+' · ':''}View Cart <b>${rp(subtotal-discount)}</b>`;
+    bar.querySelector('.cart-label span').textContent=
+      `${quantity?quantity+' item'+(quantity===1?'':'s')+' · ':''}View Cart`;
+    bar.querySelector('b').textContent=rp(subtotal-discount);
   });
   $('#cartItems').innerHTML=cart.map(item=>`<div class="card item cart-item">
     <div class="thumb"><img src="${item.drink.image}" alt="${item.drink.n}"></div><div class="f"><b>${item.drink.n}</b>
@@ -323,6 +333,26 @@ document.addEventListener('click',event=>{
 
   if(target.matches('[data-auth-success]')){completeLogin();return}
   if(target.matches('[data-dismiss-auth]')){pendingIntent=null;close();return}
+  if(target.matches('#saveProfile')){
+    const name=$('#editName').value.trim();
+    const email=$('#editEmail').value.trim();
+    const phone=$('#editPhone').value.trim();
+    const error=$('#profileError');
+    error.textContent='';
+    if(!name||!email||!phone){
+      error.textContent='Please complete your name, email, and phone number.';
+      return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      error.textContent='Please enter a valid email address.';
+      return;
+    }
+    $('#profileName').textContent=name;
+    $('#profileContact').textContent=email+' · '+phone;
+    go('profile');
+    showNotice('Profile updated','Your profile changes have been saved.');
+    return;
+  }
   if(target.matches('[data-action="register"]')){
     const form=$('#register');
     const fields=[...form.querySelectorAll('input:not([type="checkbox"])')];
@@ -345,6 +375,10 @@ document.addEventListener('click',event=>{
   }
   if(target.matches('[data-action="help"]')){
     showNotice('Tianlala Help','Customer care is not connected in this demo. Use Order History to review test orders.');
+    return;
+  }
+  if(target.matches('[data-action="contact-chat"]')){
+    showNotice('Customer Care','Chat support is available daily from 09:00–21:00 WIB. This demo will not send external messages.');
     return;
   }
   if(target.matches('[data-action="order-at-outlet"]')){selectStore(outletStore);return}
@@ -461,6 +495,7 @@ document.addEventListener('click',event=>{
     target.classList.toggle('on');
     target.setAttribute('aria-checked',String(target.classList.contains('on')));
     if(target.id==='bigText')document.body.classList.toggle('big',target.classList.contains('on'));
+    if(target.id==='darkMode')document.body.classList.toggle('dark',target.classList.contains('on'));
     return;
   }
   if(target.matches('[data-close]'))close();
