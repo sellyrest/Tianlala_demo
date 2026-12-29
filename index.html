@@ -38,6 +38,8 @@
  <header><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><div><small>Tanpa antre, tetap seru</small><br><b>Mau minum apa hari ini?</b></div></header>
  <div class="row sp"><button class="pill" data-go="stores">Grand Indonesia ⌄</button><span class="pill g">Open · 5 min wait</span></div>
  <div class="card y big home-banner"><div class="banner-copy"><small>All The Sweet Hits</small><h2>Tianlala Fresh<br>Tea &amp; Ice Cream</h2><p>Order ahead, skip the wait.</p><button class="btn k" data-go="menu">Order Now →</button></div><img class="banner-mascot" src="Assets/mascott_tianlala.svg" alt="Tianlala mascot"></div>
+ <div class="row sp"><b>Promos for You</b><span class="promo-navs"><button type="button" class="promo-nav" data-promo-scroll="-1" aria-label="Previous promotions">‹</button><button type="button" class="promo-nav" data-promo-scroll="1" aria-label="Next promotions">›</button></span></div>
+ <div class="promo-rail" id="promoRail" aria-label="Current promotions"></div>
  <div class="row sp"><b>Categories</b><a data-go="menu">View menu</a></div>
  <div class="row cats">
   <button data-category="Milk Tea"><span class="cat-icon"><img src="Assets/categories_icon/milktea_icon.svg" alt=""></span><span>Milk Tea</span></button>
@@ -53,7 +55,7 @@
 
 <section id="popular" class="screen nav">
  <header><button class="back" data-go="home">‹</button><div><b>Popular This Month</b><br><small>Top-rated Tianlala favorites</small></div></header>
- <div class="card y big"><span class="tag">#1 Most Ordered</span> <small>★ 4.9 (1.2k)</small><h2>Fresh Lemonade</h2><p>Zesty pressed lemons over crystal ice. Crisp &amp; refreshing.</p><div class="row sp"><b>Rp 15.000</b><button class="btn k sm" data-custom="lemonade">Order</button></div></div>
+ <div class="card y big"><span class="tag">#1 Most Ordered</span> <small>★ 4.9 (1.2k)</small><h2>Fresh Lemonade</h2><p>Zesty pressed lemons over crystal ice. Crisp &amp; refreshing.</p><div class="row sp"><b id="featuredPrice">Rp 15.000</b><button class="btn k sm" data-custom="lemonade">Order</button></div></div>
  <div class="row chips" id="popularFilters"><button class="on" data-filter="All">All</button><button data-filter="Fruit Tea">Fruit Tea</button><button data-filter="Ice Cream">Ice Cream</button><button data-filter="Milk Tea">Milk Tea</button><button data-filter="Coffee">Coffee</button></div>
  <div class="row sp"><b>Top Picks</b><small>Updated weekly</small></div>
  <div id="topPicks"></div>
@@ -61,7 +63,7 @@
 </section>
 
 <section id="menu" class="screen nav">
- <header><div><small>All The Sweet Hits</small><br><b>Tianlala Menu</b></div><span class="pill" id="menuStatus">Guest Demo</span></header>
+ <header><div><small>All The Sweet Hits</small><br><b>Tianlala Menu</b></div><span class="pill" id="menuStatus">Guest</span></header>
  <div class="search-field"><img src="Assets/search_icon.svg" alt="" aria-hidden="true"><input id="menuSearch" placeholder="Craving lemonade, sundae, latte?" aria-label="Search drinks"></div>
  <div class="category-slider" aria-label="Menu categories">
   <button class="category-scroll" type="button" data-scroll-category="-1" aria-label="Scroll categories left" disabled>‹</button>
@@ -115,10 +117,13 @@
 <section id="payment" class="screen">
  <header><button class="back" data-go="cart">‹</button><b>Payment</b></header>
  <div class="card y row sp"><span><small>Total to pay</small><br><h2 id="paymentTotal">Rp 0</h2></span><span class="pill"><img class="inline-icon bolt-icon" src="Assets/icons/bolt_icon.svg" alt="" aria-hidden="true">Instant</span></div>
- <b>QRIS (Recommended)</b>
- <div class="card center"><b>Scan QRIS</b><img class="qr" src="Assets/Clean QR Box.png" alt="QR code for QRIS payment"><small>Works with GoPay, OVO, Dana, ShopeePay &amp; m-Banking</small></div>
- <b>E-Wallets</b>
- <div class="card pay on" data-method="QRIS"><span>QRIS</span><i></i></div><div class="card pay" data-method="GoPay"><span>GoPay</span><i></i></div><div class="card pay" data-method="OVO"><span>OVO</span><i></i></div>
+ <b>Payment Method</b>
+ <div class="card pay on" data-method="QRIS"><span>QRIS</span><i></i></div><div class="card pay" data-method="GoPay"><span>GoPay</span><i></i></div><div class="card pay" data-method="OVO"><span>OVO</span><i></i></div><div class="card pay" data-method="Cash at Counter"><span>Cash at Counter</span><i></i></div>
+ <p class="sub l" id="cashNote" hidden>Pay in cash at the pickup counter when you collect your order. Your order is sent to the barista right away.</p>
+ <div id="qrCard">
+  <b>Scan to Pay</b>
+  <div class="card center"><b>Scan QRIS</b><img class="qr" src="Assets/Clean QR Box.png" alt="QR code for QRIS payment"><small>Works with GoPay, OVO, Dana, ShopeePay &amp; m-Banking</small></div>
+ </div>
  <div class="bottom"><button class="btn y f" data-action="pay">Pay Rp 0</button></div>
 </section>
 
@@ -134,7 +139,7 @@
  <div class="card steps" id="steps">
   <p data-i="0"><i></i><span><b>In Queue</b><br><small>Waiting for a barista</small></span></p>
   <p data-i="1"><i></i><span><b>Processing</b><br><small>Barista is making your drink</small></span></p>
-  <p data-i="2"><i></i><span><b>Hampir jadi! (Almost Ready)</b><br><small>Shaking your Fresh Lemonade now</small></span></p>
+  <p data-i="2"><i></i><span><b>Almost Ready</b><br><small>Barista is finishing your order</small></span></p>
   <p data-i="3"><i></i><span><b>Ready for Pickup</b><br><small>We'll buzz your phone when ready</small></span></p></div>
  <div class="card g"><img class="inline-icon bell-icon" src="Assets/icons/bell_icon.svg" alt="" aria-hidden="true">Wait anywhere, we will alert you with sound &amp; vibration when it's ready.</div>
  <div class="bottom col"><button class="btn red" id="cancelBtn" data-open="cancel">Cancel Order</button><button class="btn y" id="simBtn">Simulate Ready Alert</button></div>
@@ -191,7 +196,7 @@
 </section>
 
 <button id="helpFab" class="help-fab" type="button" data-action="toggle-help-chat" aria-label="Open FAQ and Customer Care" aria-controls="helpChat" aria-expanded="false">
- <img src="Assets/logo_tianlala_login.svg" alt="" aria-hidden="true">
+ <svg class="help-fab-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6v7.5a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16h0A2.5 2.5 0 0 1 4 13.5V6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 8.5h7M8.5 11.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
 </button>
 <aside id="helpChat" class="help-chat" aria-labelledby="helpChatTitle" aria-hidden="true">
  <header class="help-chat-header">
@@ -219,7 +224,7 @@
 
 <div class="sheetwrap" id="cancel"><div class="sheet"><h2>Why are you cancelling?</h2><p class="sub l">Let us know so we can improve your next Tianlala visit.</p><div class="opts col" data-g="why"><span class="on">Wait time is too long</span><span>Changed my mind</span><span>Ordered at wrong outlet</span><span>Want to change drink</span></div><button class="btn red" id="confirmCancel">Confirm Cancel Order</button><center><a data-close>Keep Order</a></center></div></div>
 
-<div class="sheetwrap" id="cancelled"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Order Cancelled</h2><p class="sub" id="cancelledMessage">Your order has been cancelled. Your payment is refunded automatically.</p><div class="card sum"><p><span>Refund Amount</span><b id="refundAmount">Rp 0</b></p><p><span>Method</span><b id="refundMethod">QRIS · Instant</b></p><p><span>Reason</span><b id="cancelReason">Cancelled by customer</b></p></div><button class="btn y" data-close data-go="menu">Order Again</button><button class="btn w" data-close data-go="history">View Order History</button><a data-close data-go="home">Back to Home</a></div></div>
+<div class="sheetwrap" id="cancelled"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2>Order Cancelled</h2><p class="sub" id="cancelledMessage">Your order has been cancelled. Your payment is refunded automatically.</p><div class="card sum"><p><span id="refundLabel">Refund Amount</span><b id="refundAmount">Rp 0</b></p><p><span>Method</span><b id="refundMethod">QRIS · Instant</b></p><p><span>Reason</span><b id="cancelReason">Cancelled by customer</b></p></div><button class="btn y" data-close data-go="menu">Order Again</button><button class="btn w" data-close data-go="history">View Order History</button><a data-close data-go="home">Back to Home</a></div></div>
 
 <div class="sheetwrap" id="notice"><div class="sheet center"><img class="brand-logo small" src="Assets/logo_tianlala_login.svg" alt="Tianlala logo"><h2 id="noticeTitle">Tianlala</h2><p class="sub" id="noticeText"></p><button class="btn y" data-close>Okay</button></div></div>
 

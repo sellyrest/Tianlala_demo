@@ -1,6 +1,5 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const rp=n=>'Rp '+n.toLocaleString('id-ID');
-const NAV_TRANSITION_MS=220;
 
 const DRINKS=[
   {id:'lemonade',image:'Assets/photo_menu/Fresh Lemonade.png',n:'Fresh Lemonade',c:'Fruit Tea',p:15000,r:'4.9',t:'#1 Best Seller',d:'Hand pressed fresh lemons with signature tea.'},
@@ -10,6 +9,12 @@ const DRINKS=[
   {id:'jasmine',image:'Assets/photo_menu/Honey Jasmine Milk Tea.png',n:'Honey Jasmine Milk Tea',c:'Milk Tea',p:16000,r:'4.7',t:'#5',d:'Jasmine tea blended with creamy honey milk.'},
   {id:'strawberry-jasmine',image:'Assets/photo_menu/Strawberry Jasmine Tea.png',n:'Strawberry Jasmine Tea',c:'Fruit Tea',p:18000,r:'4.8',t:'New',d:'Strawberry and jasmine tea with refreshing crystal boba.'},
   {id:'latte',image:'Assets/photo_menu/Brown Sugar Latte.png',n:'Brown Sugar Latte',c:'Coffee',p:20000,r:'4.8',t:'Popular',d:'A rich latte with brown sugar.'}
+];
+const PROMOS=[
+  {drinkId:'lemonade',price:12000,label:'20% OFF',note:'Today only'},
+  {drinkId:'berry',price:15000,label:'Save Rp 3.000',note:'Ends 23:59'},
+  {drinkId:'latte',price:16000,label:'20% OFF',note:'Member favorite'},
+  {drinkId:'sundae',price:13000,label:'Save Rp 3.000',note:'Weekend special'}
 ];
 const STORES=[
   {id:'grand-indonesia',n:'Grand Indonesia',a:'West Mall Level 3',d:'0.4 km',w:5,r:'Central Jakarta'},
@@ -23,14 +28,41 @@ let loggedIn=false,pendingIntent=null,cart=[],selectedStore=STORES[0],outletStor
 let selectedDrink=DRINKS[0],editingCartId=null,qty=1;
 let selectedMenuCategory='All',selectedPopularCategory='All',selectedStoreRegion='All';
 let appliedVoucher=false,selectedPayment='QRIS',currentOrder=null,orderNumber=24,timers=[];
-let navTransitionId=0;
 let menuListScrollTop=0;
 
 const getDrink=id=>DRINKS.find(d=>d.id===id)||DRINKS[0];
+const promoFor=id=>PROMOS.find(p=>p.drinkId===id);
+const drinkPrice=d=>{const promo=promoFor(d.id);return promo?promo.price:d.p};
+const priceLabel=d=>{const promo=promoFor(d.id);return promo?`<s>${rp(d.p)}</s> ${rp(promo.price)}`:rp(d.p)};
 const renderDrinkCard=(d,compact)=>`<div class="card ${compact?'':'item'}" data-category-name="${d.c}">
-  <div class="thumb"><img src="${d.image}" alt="${d.n}" loading="lazy"></div><div class="f"><small>${d.c}${d.r?' ★ '+d.r:''}</small><br><b>${d.n}</b><br><small>${rp(d.p)}</small></div>
+  <div class="thumb"><img src="${d.image}" alt="${d.n}" loading="lazy"></div><div class="f"><small>${d.c}${d.r?' ★ '+d.r:''}${promoFor(d.id)?' · Promo':''}</small><br><b>${d.n}</b><br><small>${priceLabel(d)}</small></div>
   <button class="add" data-custom="${d.id}" aria-label="Customize ${d.n}">+</button>
 </div>`;
+
+function renderPromos(){
+  const rail=$('#promoRail');
+  if(!rail)return;
+  rail.innerHTML=PROMOS.map(p=>{
+    const d=getDrink(p.drinkId);
+    return `<button type="button" class="promo-card" data-custom="${d.id}" aria-label="${d.n} promotion">
+      <span class="promo-badge">${p.label}</span>
+      <span class="thumb"><img src="${d.image}" alt="${d.n}" loading="lazy"></span>
+      <span class="promo-name">${d.n}</span>
+      <small>${p.note}</small>
+      <span class="promo-price"><b>${rp(p.price)}</b><s>${rp(d.p)}</s></span>
+    </button>`;
+  }).join('');
+  updatePromoNavs();
+}
+function updatePromoNavs(){
+  const rail=$('#promoRail');
+  if(!rail)return;
+  const max=rail.scrollWidth-rail.clientWidth;
+  $$('[data-promo-scroll]').forEach(button=>{
+    const direction=Number(button.dataset.promoScroll);
+    button.disabled=max<=1||(direction<0?rail.scrollLeft<=1:rail.scrollLeft>=max-1);
+  });
+}
 
 function renderHome(){
   $('#homePop').innerHTML=DRINKS.slice(0,2).map(d=>renderDrinkCard(d,true)).join('');
@@ -58,22 +90,9 @@ function updateCategorySlider(){
 function setMenuNavHidden(hidden){
   const menu=$('#menu');
   const nav=$$('.nav-bar').find(item=>item.dataset.for==='menu');
-  if(!menu||!nav)return;
+  if(!menu||!nav||!menu.classList.contains('active'))return;
   menu.classList.toggle('nav-hidden',hidden);
-  clearTimeout(nav.hideTimer);
-  if(hidden){
-    nav.classList.add('is-hidden');
-    nav.hideTimer=setTimeout(()=>{
-      if(menu.classList.contains('nav-hidden')&&$('#menu').classList.contains('active'))
-        nav.style.display='none';
-    },NAV_TRANSITION_MS);
-    return;
-  }
-  nav.style.display='flex';
-  requestAnimationFrame(()=>{
-    if($('#menu').classList.contains('active')&&!menu.classList.contains('nav-hidden'))
-      nav.classList.remove('is-hidden');
-  });
+  nav.classList.toggle('is-hidden',hidden);
 }
 function handleMenuListScroll(){
   const list=$('#menuItems');
@@ -84,6 +103,9 @@ function handleMenuListScroll(){
   menuListScrollTop=current;
 }
 function renderPopular(){
+  const featured=getDrink('lemonade');
+  const featuredPrice=$('#featuredPrice');
+  if(featuredPrice)featuredPrice.innerHTML=priceLabel(featured);
   const items=DRINKS.filter((d,i)=>i>0&&(selectedPopularCategory==='All'||d.c===selectedPopularCategory));
   $('#topPicks').innerHTML=items.length?items.map(d=>renderDrinkCard(d,false)).join(''):
     '<div class="card">No popular drinks in this category yet.</div>';
@@ -188,23 +210,9 @@ function go(id){
   $('#helpFab').classList.toggle('visible',id==='profile');
   if(id!=='profile'&&$('#helpChat').classList.contains('open'))setHelpChatOpen(false,false);
   const navTarget=id==='popular'?'home':id;
-  const navTransition=++navTransitionId;
   $$('.nav-bar').forEach(nav=>{
     const active=nav.dataset.for===navTarget;
-    clearTimeout(nav.hideTimer);
-    if(active){
-      nav.style.display='flex';
-      requestAnimationFrame(()=>{
-        if(navTransition===navTransitionId&&nav.dataset.for===navTarget)nav.classList.remove('is-hidden');
-      });
-    }else{
-      nav.classList.add('is-hidden');
-      if(nav.style.display!=='none'){
-        nav.hideTimer=setTimeout(()=>{
-          if(nav.classList.contains('is-hidden'))nav.style.display='none';
-        },NAV_TRANSITION_MS);
-      }
-    }
+    nav.classList.toggle('is-hidden',!active);
     nav.querySelectorAll('.nav-link').forEach(link=>{
       const current=link.dataset.go===navTarget;
       link.classList.toggle('on',current);
@@ -214,6 +222,7 @@ function go(id){
   });
   screen.scrollTo(0,0);
   if(id==='menu')requestAnimationFrame(updateCategorySlider);
+  if(id==='home')requestAnimationFrame(updatePromoNavs);
   if(id==='status')startStatus();
 }
 
@@ -223,12 +232,12 @@ function selectedOption(group){
 function customPrice(){
   const size=selectedOption('size');
   const toppings=$$('#custom [data-g="top"] .on');
-  return selectedDrink.p+(size?Number(size.dataset.p||0):0)+
+  return drinkPrice(selectedDrink)+(size?Number(size.dataset.p||0):0)+
     toppings.reduce((total,item)=>total+Number(item.dataset.p||0),0);
 }
 function calc(){
   $('#qty').textContent=qty;
-  $('#customBasePrice').textContent=rp(selectedDrink.p);
+  $('#customBasePrice').innerHTML=priceLabel(selectedDrink);
   $('#addBtn').textContent=(editingCartId?'Save Changes · ':'Add · ')+rp(customPrice()*qty);
 }
 function openCustom(id,cartId){
@@ -278,7 +287,7 @@ function requestLogin(intent){
 }
 function completeLogin(){
   loggedIn=true;
-  $('#menuStatus').textContent='Member Demo';
+  $('#menuStatus').textContent='Member';
   const intent=pendingIntent;
   pendingIntent=null;
   close();
@@ -295,7 +304,7 @@ function completeLogin(){
 }
 function defaultCartItem(drink){
   return {cartId:'cart-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),drink,qty:1,
-    size:'Regular',sugar:'Less Sugar',ice:'Normal Ice',toppings:[],unitPrice:drink.p};
+    size:'Regular',sugar:'Less Sugar',ice:'Normal Ice',toppings:[],unitPrice:drinkPrice(drink)};
 }
 function addToCart(){
   const item=captureCustomItem();
@@ -338,7 +347,15 @@ function renderPayment(){
   const heading=$('#paymentTotal');
   if(heading)heading.textContent=rp(total);
   const pay=$('#payment [data-action="pay"]');
-  if(pay)pay.textContent='Pay '+rp(total);
+  if(pay)pay.textContent=(selectedPayment==='Cash at Counter'?'Place Order · ':'Pay ')+rp(total);
+}
+function updatePaymentUI(){
+  const isCash=selectedPayment==='Cash at Counter';
+  const qrCard=$('#qrCard');
+  if(qrCard)qrCard.hidden=selectedPayment!=='QRIS';
+  const cashNote=$('#cashNote');
+  if(cashNote)cashNote.hidden=!isCash;
+  renderPayment();
 }
 function updateHistoryFilter(status){
   historyFilter=status;
@@ -374,7 +391,7 @@ function setStep(step){
 function startStatus(){
   timers.forEach(clearTimeout);
   if(currentOrder){
-    $('#statusStore').textContent=currentOrder.store.n;
+    $('#statusStore').textContent=currentOrder.store.n+' · '+currentOrder.payment;
     $('#statusQueue').textContent=currentOrder.number;
     if(currentOrder.status==='Ready for Pickup'){setStep(3);return}
   }
@@ -389,14 +406,21 @@ function placeOrder(){
     items:cart.map(item=>({...item})),total:subtotal-discount,payment:selectedPayment,
     status:'In Queue'
   };
+  const isCash=currentOrder.payment==='Cash at Counter';
+  const itemCount=currentOrder.items.reduce((sum,item)=>sum+item.qty,0);
   $('#queueNumber').textContent=currentOrder.number;
-  $('#confirmedMessage').textContent='We sent your order to '+currentOrder.store.n+'. Skip the line and wait anywhere.';
-  $('#confirmedSummary').textContent=currentOrder.items.reduce((sum,item)=>sum+item.qty,0)+
-    ' items · '+currentOrder.store.n+' · '+rp(currentOrder.total);
+  $('#confirmedMessage').textContent=isCash
+    ?'Your order is sent to '+currentOrder.store.n+'. Pay '+rp(currentOrder.total)+' in cash at the pickup counter.'
+    :'We sent your order to '+currentOrder.store.n+'. Skip the line and wait anywhere.';
+  $('#confirmedSummary').textContent=itemCount+
+    ' items · '+currentOrder.store.n+' · '+rp(currentOrder.total)+' · '+currentOrder.payment;
   $('#readyQueue').textContent=currentOrder.number;
-  $('#readyMessage').textContent='Head to the pickup counter at '+currentOrder.store.n+' and show your number.';
-  $('#readySummary').textContent=currentOrder.items.reduce((sum,item)=>sum+item.qty,0)+' items · '+
+  $('#readyMessage').textContent=isCash
+    ?'Head to the pickup counter at '+currentOrder.store.n+', show your number, and pay '+rp(currentOrder.total)+' in cash.'
+    :'Head to the pickup counter at '+currentOrder.store.n+' and show your number.';
+  $('#readySummary').textContent=itemCount+' items · '+
     currentOrder.items.map(item=>item.drink.n).join(', ');
+  $('#ready [data-action="picked-up"]').textContent=isCash?'Paid & picked up':"I've picked it up";
   cart=[];appliedVoucher=false;
   refreshCart();
   renderCurrentOrderHistory();
@@ -404,6 +428,7 @@ function placeOrder(){
 }
 
 renderHome();
+renderPromos();
 renderMenu();
 renderPopular();
 renderStores();
@@ -458,14 +483,14 @@ document.addEventListener('click',event=>{
     return;
   }
   if(target.matches('[data-action="forgot-password"]')){
-    showNotice('Reset your password','For this demo, use the prefilled email or phone and return to Login. Password recovery is not connected to a service.');
+    showNotice('Reset your password','Password recovery is not available yet. Please sign in with your current credentials or contact Customer Care.');
     return;
   }
   if(target.matches('[data-action="logout"]')){
-    loggedIn=false;pendingIntent=null;$('#menuStatus').textContent='Guest Demo';close();go('login');return;
+    loggedIn=false;pendingIntent=null;$('#menuStatus').textContent='Guest';close();go('login');return;
   }
   if(target.matches('[data-action="contact-chat"]')){
-    showNotice('Customer Care','Chat support is available daily from 09:00–21:00 WIB. This demo will not send external messages.');
+    showNotice('Customer Care','Chat support is available daily from 09:00–21:00 WIB. Live chat is not connected in this build.');
     return;
   }
   if(target.matches('[data-action="order-at-outlet"]')){selectStore(outletStore);return}
@@ -500,11 +525,13 @@ document.addEventListener('click',event=>{
     if(currentOrder)currentOrder.status='Cancelled';
     renderCurrentOrderHistory();
     const reason=$('#cancel .opts .on')?.textContent||'Cancelled by customer';
-    $('#cancelledMessage').textContent=currentOrder?
-      'Order '+currentOrder.number+' at '+currentOrder.store.n+' has been cancelled. Your payment is refunded automatically.':
-      'Your order has been cancelled. Your payment is refunded automatically.';
-    $('#refundAmount').textContent=rp(currentOrder?currentOrder.total:0);
-    $('#refundMethod').textContent=(currentOrder?currentOrder.payment:'QRIS')+' · Instant';
+    const isCash=currentOrder&&currentOrder.payment==='Cash at Counter';
+    $('#cancelledMessage').textContent=currentOrder
+      ?(isCash?'Order '+currentOrder.number+' at '+currentOrder.store.n+' has been cancelled. No payment was collected.':'Order '+currentOrder.number+' at '+currentOrder.store.n+' has been cancelled. Your payment is refunded automatically.')
+      :'Your order has been cancelled. Your payment is refunded automatically.';
+    $('#refundLabel').textContent=isCash?'Amount Charged':'Refund Amount';
+    $('#refundAmount').textContent=rp(isCash?0:(currentOrder?currentOrder.total:0));
+    $('#refundMethod').textContent=isCash?'Cash at Counter · Not paid':((currentOrder?currentOrder.payment:'QRIS')+' · Instant');
     $('#cancelReason').textContent=reason;
     open('cancelled');return;
   }
@@ -560,6 +587,11 @@ document.addEventListener('click',event=>{
     strip.scrollBy({left:Number(target.dataset.scrollCategory)*180,behavior:'smooth'});
     return;
   }
+  if(target.matches('[data-promo-scroll]')){
+    const rail=$('#promoRail');
+    rail.scrollBy({left:Number(target.dataset.promoScroll)*Math.max(220,rail.clientWidth*.75),behavior:'smooth'});
+    return;
+  }
   if(target.matches('[data-history]')){updateHistoryFilter(target.dataset.history);return}
   if(target.matches('[data-store-details]')){
     const store=STORES.find(item=>item.id===target.dataset.storeDetails);
@@ -581,6 +613,7 @@ document.addEventListener('click',event=>{
   if(target.matches('.card.pay')){
     $$('.card.pay').forEach(item=>item.classList.remove('on'));
     target.classList.add('on');selectedPayment=target.dataset.method;
+    updatePaymentUI();
     return;
   }
   if(target.matches('.tg')){
@@ -599,7 +632,8 @@ $('#menuSearch').addEventListener('input',renderMenu);
 $('#storeSearch').addEventListener('input',renderStores);
 $('#menuFilters').addEventListener('scroll',updateCategorySlider,{passive:true});
 $('#menuItems').addEventListener('scroll',handleMenuListScroll,{passive:true});
-window.addEventListener('resize',updateCategorySlider);
+$('#promoRail').addEventListener('scroll',updatePromoNavs,{passive:true});
+window.addEventListener('resize',()=>{updateCategorySlider();updatePromoNavs()});
 $('#simBtn').setAttribute('type','button');
 $$('.tg').forEach(toggle=>{
   toggle.setAttribute('role','switch');
@@ -616,5 +650,5 @@ document.addEventListener('keydown',event=>{
     event.preventDefault();toggle.click();
   }
 });
-$('#paymentTotal').textContent=rp(0);
+updatePaymentUI();
 go('login');
